@@ -1,0 +1,43 @@
+{
+ "model": "FacebookAI/xlm-roberta-base",
+ "task": "sentiment",
+ "seed": 42,
+ "dev_macro_f1": 0.7989459901325605,
+ "train_seconds": 3712.9778933525085,
+ "macro_f1": 0.7903361630020252,
+ "micro_f1": 0.8664837677183356,
+ "accuracy": 0.8664837677183356,
+ "per_class": {
+  "Negative": {
+   "precision": 0.9185185185185185,
+   "recall": 0.8953068592057761,
+   "f1-score": 0.906764168190128,
+   "support": 831.0
+  },
+  "Neutral": {
+   "precision": 0.44571428571428573,
+   "recall": 0.6902654867256637,
+   "f1-score": 0.5416666666666666,
+   "support": 226.0
+  },
+  "Positive": {
+   "precision": 0.9688412852969815,
+   "recall": 0.8805309734513275,
+   "f1-score": 0.9225776541492814,
+   "support": 1130.0
+  },
+  "accuracy": 0.8664837677183356,
+  "macro avg": {
+   "precision": 0.7776913631765953,
+   "recall": 0.8220344397942557,
+   "f1-score": 0.7903361630020252,
+   "support": 2187.0
+  },
+  "weighted avg": {
+   "precision": 0.8956611659103368,
+   "recall": 0.8664837677183356,
+   "f1-score": 0.8772064195799502,
+   "support": 2187.0
+  }
+ }
+}

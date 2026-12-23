@@ -10,14 +10,10 @@ P = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(P, "..", "rep
 os.chdir(P); os.makedirs(OUT, exist_ok=True)
 r = json.load(open(f"{P}/results.json")); nb, xg = r["Naive Bayes"], r["XGBoost"]
 BERT, XLMR = "bert-base-multilingual-cased", "xlm-roberta-base"
-def result(m, task):
-    p = f"runs/{m}_{task}_42.json"
-    return json.load(open(p)) if os.path.exists(p) else None
-def cells(m):
-    return [f(x[k]) if x else "Chưa chạy" for x, k in [(result(m, "sentiment"), "macro_f1"), (result(m, "sentiment"), "accuracy"), (result(m, "aspect"), "macro_f1"), (result(m, "aspect"), "micro_f1")]]
-def status(m):
-    n = sum(result(m, t) is not None for t in ("sentiment", "aspect"))
-    return ["Chưa chạy", "Đang chạy", "Đã chạy"][n]
+def result(m, task): return json.load(open(f"runs/{m}_{task}_42.json"))
+bs, ba, xs, xa = result(BERT, "sentiment"), result(BERT, "aspect"), result(XLMR, "sentiment"), result(XLMR, "aspect")
+def cells(s, a): return [f(s["macro_f1"]), f(s["accuracy"]), f(a["macro_f1"]), f(a["micro_f1"])]
+def no_storage(m): return sum(v["f1-score"] for k, v in m["per_class"].items() if "avg" not in k and k != "STORAGE") / 9
 f = lambda v: f"{v:.3f}".replace(".", ",")
 TOPIC = "Hệ thống Phân tích Cảm xúc Khách hàng và Tự động Phân loại Đánh giá Sản phẩm"
 
@@ -122,7 +118,7 @@ H("1.1. Thông tin cơ bản")
 TB([["Mục", "Nội dung"], ["Tên đề tài", TOPIC], ["Môn học", "Phát triển hệ thống thông minh"],
     ["Loại dữ liệu", "Văn bản tiếng Việt: đánh giá sản phẩm"],
     ["Sản phẩm bàn giao", "Web app phân tích cảm xúc và chủ đề; pipeline MLOps CI/CD; báo cáo đánh giá mô hình"]], [1.6, 4.6])
-T("Trạng thái tại ngày lập: đã hoàn thành khảo sát dữ liệu, tiền xử lý và hai mô hình cơ sở (Naive Bayes, XGBoost). Trạng thái BERT và XLM-RoBERTa xem mục 2.2. Pipeline MLOps và web app mới ở mức thiết kế.")
+T("Trạng thái tại ngày lập: đã hoàn thành khảo sát dữ liệu, tiền xử lý, huấn luyện và so sánh cả 4 mô hình (Naive Bayes, XGBoost, BERT đa ngôn ngữ, XLM-RoBERTa). Pipeline MLOps và web app mới ở mức thiết kế.")
 H("1.2. Động lực và Mục tiêu")
 T("Người bán trên sàn thương mại điện tử nhận rất nhiều đánh giá, đọc thủ công không kịp và số sao không phản ánh đủ nội dung. Trong tập huấn luyện của dự án, có " f"{r['five_star_negative']} trên {r['stars']['5']} đánh giá 5 sao mang nội dung nghiêng về tiêu cực. Hệ thống cần cho biết khách khen hay chê, và khen chê về điều gì.")
 B(["Phân loại cảm xúc 3 lớp: tiêu cực, trung tính, tích cực.",
@@ -151,8 +147,8 @@ T("Nhãn cảm xúc của cả bình luận được suy ra từ nhãn khía c�
 TB([["Mô hình", "Đầu vào", "Thiết lập", "Trạng thái"],
     ["Multinomial Naive Bayes", "CountVectorizer 1-2 gram", "alpha chọn trên dev; cân bằng lớp cho cảm xúc", "Đã chạy"],
     ["XGBoost", "CountVectorizer 1-2 gram", "độ sâu, số cây chọn trên dev; cân bằng lớp cho cảm xúc", "Đã chạy"],
-    ["BERT base đa ngôn ngữ (cased)", "Văn bản đã làm sạch, không tách từ", "lr 2e-5, 3 epoch, 128 token, giữ epoch tốt nhất trên dev; cân bằng lớp cho cảm xúc", status(BERT)],
-    ["XLM-RoBERTa base", "Văn bản đã làm sạch, không tách từ", "như trên", status(XLMR)]], [1.6, 1.6, 2.1, .9])
+    ["BERT base đa ngôn ngữ (cased)", "Văn bản đã làm sạch, không tách từ", "lr 2e-5, 3 epoch, 128 token, giữ epoch tốt nhất trên dev; cân bằng lớp cho cảm xúc", "Đã chạy"],
+    ["XLM-RoBERTa base", "Văn bản đã làm sạch, không tách từ", "như trên", "Đã chạy"]], [1.6, 1.6, 2.1, .9])
 T("PhoBERT hiện yêu cầu tài khoản Hugging Face được cấp quyền nên nhóm dùng BERT đa ngôn ngữ làm đại diện nhóm BERT. Mỗi mô hình transformer mới chạy một seed (42).")
 T("Siêu tham số chỉ được chọn trên tập dev; tập test chỉ dùng để chấm mô hình đã chọn. Chỉ số chính là macro-F1 để lớp ít mẫu không bị che khuất.")
 H("2.3. Quy trình xử lý hệ thống")
@@ -181,32 +177,40 @@ TB([["Mô hình", "Cảm xúc: macro-F1", "Cảm xúc: accuracy", "Khía cạnh:
     ["Đoán lớp đa số", "0,227", "0,517", "-", "-"],
     ["Naive Bayes", f(nb["sentiment"]["macro_f1"]), f(nb["sentiment"]["accuracy"]), f(nb["aspect"]["macro_f1"]), f(nb["aspect"]["micro_f1"])],
     ["XGBoost", f(xg["sentiment"]["macro_f1"]), f(xg["sentiment"]["accuracy"]), f(xg["aspect"]["macro_f1"]), f(xg["aspect"]["micro_f1"])],
-    ["BERT đa ngôn ngữ", *cells(BERT)],
-    ["XLM-RoBERTa", *cells(XLMR)]], [1.6, 1.15, 1.15, 1.15, 1.15])
-T(f"Kết quả đo trên tập test. XGBoost hơn Naive Bayes ở cả hai tác vụ, rõ nhất ở khía cạnh ({f(xg['aspect']['macro_f1'])} so với {f(nb['aspect']['macro_f1'])}). Đổi lại, thời gian dò siêu tham số trên 4 nhân CPU của XGBoost là khoảng {(xg['sentiment']['search_seconds'] + xg['aspect']['search_seconds'])/60:.0f} phút, còn Naive Bayes dưới 1 giây. Tỉ lệ bình luận đoán đúng toàn bộ 10 khía cạnh: {f(nb['aspect']['accuracy'])} (Naive Bayes) và {f(xg['aspect']['accuracy'])} (XGBoost).")
-rows = [["Khía cạnh (F1 trên test)", "Naive Bayes", "XGBoost"]] + [[a, f(nb["aspect"]["per_class"][a]["f1-score"]), f(xg["aspect"]["per_class"][a]["f1-score"])] for a in nb["aspect"]["per_class"] if "avg" not in a]
-TB(rows, [2.6, 1.6, 1.6])
+    ["BERT đa ngôn ngữ", *cells(bs, ba)],
+    ["XLM-RoBERTa", *cells(xs, xa)]], [1.6, 1.15, 1.15, 1.15, 1.15])
+T(f"Kết quả đo trên tập test. Ở tác vụ cảm xúc, XLM-RoBERTa đứng đầu trên cả hai chỉ số (macro-F1 {f(xs['macro_f1'])}, accuracy {f(xs['accuracy'])}), tiếp theo là BERT đa ngôn ngữ, XGBoost và Naive Bayes.")
+T(f"Ở tác vụ khía cạnh, kết luận phụ thuộc chỉ số. XLM-RoBERTa có micro-F1 cao nhất ({f(xa['micro_f1'])}) và đoán đúng toàn bộ 10 khía cạnh ở {f(xa['accuracy'])} số bình luận, so với {f(ba['accuracy'])} (BERT), {f(xg['aspect']['accuracy'])} (XGBoost) và {f(nb['aspect']['accuracy'])} (Naive Bayes). Về macro-F1, XGBoost nhỉnh hơn một chút ({f(xg['aspect']['macro_f1'])} so với {f(xa['macro_f1'])}), do cả hai mô hình transformer có F1 bằng 0 ở STORAGE. Khía cạnh này chỉ có 91 mẫu train và 27 mẫu test. Tính riêng 9 khía cạnh còn lại, macro-F1 là {f(no_storage(xa))} (XLM-RoBERTa), {f(no_storage(ba))} (BERT) và {f(no_storage(xg['aspect']))} (XGBoost); số này chỉ để giải thích, không thay chỉ số chính.")
+T(f"Chi phí trên máy 4 nhân CPU, không có GPU: mỗi lần huấn luyện transformer mất khoảng {min(x['train_seconds'] for x in (xs, xa, bs, ba))/60:.0f}-{max(x['train_seconds'] for x in (xs, xa, bs, ba))/60:.0f} phút; dò siêu tham số XGBoost cho cả hai tác vụ khoảng {(xg['sentiment']['search_seconds'] + xg['aspect']['search_seconds'])/60:.0f} phút; Naive Bayes dưới 1 giây. Độ trễ suy luận chưa được đo.")
+aspect_models = [nb["aspect"], xg["aspect"], ba, xa]
+rows = [["Khía cạnh (F1 trên test)", "Naive Bayes", "XGBoost", "BERT", "XLM-RoBERTa"]] + [[a, *(f(m["per_class"][a]["f1-score"]) for m in aspect_models)] for a in nb["aspect"]["per_class"] if "avg" not in a]
+TB(rows, [2.2, 1.0, 1.0, 1.0, 1.1])
 H("3.4. Giao diện người dùng")
 T("Giao diện chưa được xây dựng. Thiết kế dự kiến trên Streamlit gồm:")
 B(["Ô nhập một đánh giá, trả về cảm xúc và các khía cạnh kèm độ tin cậy.", "Tải tệp CSV để phân loại hàng loạt và tải kết quả về.",
    "Biểu đồ tỉ lệ cảm xúc theo thời gian và khía cạnh bị chê nhiều nhất.", "Bộ lọc theo sản phẩm, nguồn và khoảng thời gian."])
 H("3.5. Kiểm thử và cải tiến")
 T("Đã làm: kiểm tra tự động cho hàm làm sạch và hàm suy nhãn; chọn siêu tham số trên dev; phân tích ma trận nhầm lẫn.")
-FIG("confusion.png", "Hình 3. Ma trận nhầm lẫn cảm xúc trên tập test")
-T(f"Điểm yếu lớn nhất là lớp trung tính: F1 {f(nb['sentiment']['per_class']['Neutral']['f1-score'])} (Naive Bayes) và {f(xg['sentiment']['per_class']['Neutral']['f1-score'])} (XGBoost). Một phần có thể do quy ước suy nhãn gộp các bình luận khen chê lẫn lộn vào lớp này.")
+FIG("confusion.png", "Hình 3. Ma trận nhầm lẫn cảm xúc trên tập test (hai mô hình cơ sở)")
+sent_models = [("Naive Bayes", nb["sentiment"]), ("XGBoost", xg["sentiment"]), ("BERT đa ngôn ngữ", bs), ("XLM-RoBERTa", xs)]
+TB([["Cảm xúc (F1 trên test)", "Tiêu cực", "Trung tính", "Tích cực"]] + [[n, *(f(m["per_class"][c]["f1-score"]) for c in ("Negative", "Neutral", "Positive"))] for n, m in sent_models], [2.2, 1.3, 1.3, 1.3])
+T(f"Lớp trung tính yếu nhất ở cả 4 mô hình; cao nhất là XLM-RoBERTa với F1 {f(xs['per_class']['Neutral']['f1-score'])}. Một phần có thể do quy ước suy nhãn gộp các bình luận khen chê lẫn lộn vào lớp này.")
+T("STORAGE là điểm yếu thứ hai: hai mô hình transformer không nhận đúng bình luận nào. Nguyên nhân có thể là quá ít mẫu và hàm mất mát của tác vụ khía cạnh chưa được cân bằng lớp; chưa kiểm chứng.")
+T("Giới hạn của phép so sánh: mỗi mô hình transformer chỉ chạy một seed, nên các chênh lệch nhỏ (như BERT và XLM-RoBERTa ở cảm xúc, hay XGBoost và XLM-RoBERTa ở macro-F1 khía cạnh) chưa đủ để khẳng định mô hình nào hơn. Lưới siêu tham số của hai mô hình cơ sở còn hẹp.")
 T("Cải tiến tiếp theo:")
-B(["Chạy mỗi mô hình transformer 3 seed; thêm PhoBERT khi được cấp quyền truy cập.", "Phân tích cảm xúc theo từng khía cạnh thay vì một nhãn cho cả bình luận.",
+B(["Chạy mỗi mô hình transformer 3 seed; thêm PhoBERT khi được cấp quyền truy cập.", "Thêm mẫu, cân bằng lớp hoặc chỉnh ngưỡng quyết định (chọn trên dev) cho STORAGE.", "Phân tích cảm xúc theo từng khía cạnh thay vì một nhãn cho cả bình luận.",
    "Gán nhãn 1.000-2.000 đánh giá ngành hàng khác để đo khả năng tổng quát; tính Cohen's kappa.", "Thêm unit test API, kiểm tra schema và đo độ trễ."])
 
 H("4. Projected Impact", 1)
 H("4.1. Accomplishments and Benefits")
-B(["Đã có: mã tiền xử lý và huấn luyện chạy lại được, EDA, hai mốc cơ sở trên 11.122 bình luận.",
+B(["Đã có: mã tiền xử lý và huấn luyện chạy lại được, EDA, bảng so sánh 4 mô hình trên 11.122 bình luận.",
    "Kỳ vọng khi hoàn thiện: người bán thấy nhanh vấn đề bị phàn nàn nhiều, giảm công đọc thủ công; nhóm thực hành trọn vòng đời MLOps.",
    "Giới hạn: mô hình mới học từ đánh giá điện thoại, chưa kiểm chứng trên ngành hàng khác."])
 H("4.2. Future Improvements")
 B(["Mở rộng nhiều ngành hàng.", "Xuất ONNX, lượng tử hóa int8 để giảm độ trễ.", "Phát hiện đánh giá rác, giả mạo.", "Gán nhãn chủ động để giảm công gán."])
 H("5. Kết luận", 1)
-T(f"Bài toán khả thi trên dữ liệu công khai tiếng Việt. Ngay với mô hình cơ sở, XGBoost đạt macro-F1 {f(xg['aspect']['macro_f1'])} cho khía cạnh và {f(xg['sentiment']['macro_f1'])} cho cảm xúc. Lớp trung tính và khía cạnh hiếm còn yếu. Bước tiếp theo là hoàn tất so sánh với BERT và XLM-RoBERTa, sau đó triển khai pipeline và web app.")
+T(f"Bài toán khả thi trên dữ liệu công khai tiếng Việt. XLM-RoBERTa cho kết quả tốt nhất về cảm xúc (macro-F1 {f(xs['macro_f1'])}) và có micro-F1 khía cạnh cao nhất ({f(xa['micro_f1'])}), nên được đề xuất làm mô hình chính. XGBoost vẫn đáng giữ làm phương án nhẹ: chạy tốt không cần GPU và có macro-F1 khía cạnh cao nhất ({f(xg['aspect']['macro_f1'])}) vì nhận được khía cạnh hiếm STORAGE.")
+T("Lớp trung tính và khía cạnh hiếm còn yếu, và kết quả transformer cần được xác nhận bằng nhiều seed. Bước tiếp theo là đo độ trễ, sau đó triển khai pipeline MLOps và web app.")
 H("6. Nhận xét của giáo viên", 1)
 for _ in range(8): T("." * 130)
 H("Tài liệu tham khảo", 2)
@@ -248,7 +252,7 @@ fill(b.cell(1, 0), ["Bộ chính: UIT-ViSFD, 11.122 bình luận điện thoại
 fill(b.cell(3, 0), ["1. Web app phân tích cảm xúc và chủ đề: nhập một câu hoặc tải CSV, xem dashboard.",
   "2. Pipeline MLOps CI/CD: dữ liệu có phiên bản, huấn luyện lại được, tự động kiểm thử và triển khai.",
   "3. Báo cáo đánh giá so sánh 4 mô hình.", "4. Mã nguồn và hướng dẫn cài đặt.",
-  f"Mốc hiện có: XGBoost macro-F1 {f(xg['sentiment']['macro_f1'])} (cảm xúc), {f(xg['aspect']['macro_f1'])} (khía cạnh). Mục tiêu: mô hình transformer cao hơn mốc này."])
+  f"Kết quả hiện có (macro-F1, cảm xúc / khía cạnh): Naive Bayes {f(nb['sentiment']['macro_f1'])} / {f(nb['aspect']['macro_f1'])}; XGBoost {f(xg['sentiment']['macro_f1'])} / {f(xg['aspect']['macro_f1'])}; BERT {f(bs['macro_f1'])} / {f(ba['macro_f1'])}; XLM-RoBERTa {f(xs['macro_f1'])} / {f(xa['macro_f1'])}. Mục tiêu tiếp theo: cải thiện lớp trung tính và khía cạnh hiếm."])
 fill(b.cell(5, 0), ["Thành viên 1 (Trưởng nhóm, MLOps): điều phối, CI/CD, DVC, triển khai.", "Thành viên 2 (Dữ liệu): thu thập, làm sạch, gán nhãn.",
   "Thành viên 3 (Học máy): EDA, Naive Bayes, XGBoost, đánh giá.", "Thành viên 4 (Học sâu): BERT, XLM-RoBERTa, tối ưu suy luận.",
   "Thành viên 5 (Ứng dụng): API, dashboard, kiểm thử, tài liệu."])
