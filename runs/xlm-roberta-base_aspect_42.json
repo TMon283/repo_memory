@@ -1,0 +1,96 @@
+{
+ "model": "FacebookAI/xlm-roberta-base",
+ "task": "aspect",
+ "seed": 42,
+ "dev_macro_f1": 0.8017440483969169,
+ "train_seconds": 4080.514761209488,
+ "macro_f1": 0.8026717555715775,
+ "micro_f1": 0.9015346207504222,
+ "accuracy": 0.5696942446043165,
+ "per_class": {
+  "SCREEN": {
+   "precision": 0.8100358422939068,
+   "recall": 0.8401486988847584,
+   "f1-score": 0.8248175182481752,
+   "support": 269.0
+  },
+  "CAMERA": {
+   "precision": 0.9283387622149837,
+   "recall": 0.9693877551020408,
+   "f1-score": 0.9484193011647255,
+   "support": 588.0
+  },
+  "FEATURES": {
+   "precision": 0.8753541076487252,
+   "recall": 0.869198312236287,
+   "f1-score": 0.8722653493295696,
+   "support": 711.0
+  },
+  "BATTERY": {
+   "precision": 0.9497153700189753,
+   "recall": 0.9871794871794872,
+   "f1-score": 0.9680851063829787,
+   "support": 1014.0
+  },
+  "PERFORMANCE": {
+   "precision": 0.8824463860206513,
+   "recall": 0.9479522184300341,
+   "f1-score": 0.9140271493212669,
+   "support": 1172.0
+  },
+  "STORAGE": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 27.0
+  },
+  "DESIGN": {
+   "precision": 0.8870967741935484,
+   "recall": 0.8291457286432161,
+   "f1-score": 0.8571428571428571,
+   "support": 398.0
+  },
+  "PRICE": {
+   "precision": 0.8913043478260869,
+   "recall": 0.9367311072056239,
+   "f1-score": 0.9134532990574121,
+   "support": 569.0
+  },
+  "GENERAL": {
+   "precision": 0.8565737051792829,
+   "recall": 0.9341057204923968,
+   "f1-score": 0.8936612400415657,
+   "support": 1381.0
+  },
+  "SER&ACC": {
+   "precision": 0.9037328094302554,
+   "recall": 0.7757166947723441,
+   "f1-score": 0.8348457350272233,
+   "support": 593.0
+  },
+  "micro avg": {
+   "precision": 0.8900971436856604,
+   "recall": 0.9132698601606665,
+   "f1-score": 0.9015346207504222,
+   "support": 6722.0
+  },
+  "macro avg": {
+   "precision": 0.7984598104826415,
+   "recall": 0.8089565722946188,
+   "f1-score": 0.8026717555715775,
+   "support": 6722.0
+  },
+  "weighted avg": {
+   "precision": 0.8870033750074332,
+   "recall": 0.9132698601606665,
+   "f1-score": 0.8989456589435998,
+   "support": 6722.0
+  },
+  "samples avg": {
+   "precision": 0.8807650308324768,
+   "recall": 0.8970077509421034,
+   "f1-score": 0.8751892629253241,
+   "support": 6722.0
+  }
+ }
+}
