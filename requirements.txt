@@ -1,0 +1,11 @@
+joblib==1.6.0
+matplotlib==3.11.2
+numpy==2.5.3
+pandas==3.0.5
+python-docx==1.2.0
+scikit-learn==1.10.0
+sentencepiece==0.2.3
+torch==2.16.0
+transformers==5.27.1
+underthesea==9.5.0
+xgboost==3.5.0
