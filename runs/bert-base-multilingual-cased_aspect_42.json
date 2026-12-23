@@ -1,0 +1,96 @@
+{
+ "model": "google-bert/bert-base-multilingual-cased",
+ "task": "aspect",
+ "seed": 42,
+ "dev_macro_f1": 0.7959752363015666,
+ "train_seconds": 3127.4805238246918,
+ "macro_f1": 0.7921299154166528,
+ "micro_f1": 0.8920463088257405,
+ "accuracy": 0.5328237410071942,
+ "per_class": {
+  "SCREEN": {
+   "precision": 0.8533333333333334,
+   "recall": 0.7137546468401487,
+   "f1-score": 0.7773279352226721,
+   "support": 269.0
+  },
+  "CAMERA": {
+   "precision": 0.9385382059800664,
+   "recall": 0.9608843537414966,
+   "f1-score": 0.9495798319327731,
+   "support": 588.0
+  },
+  "FEATURES": {
+   "precision": 0.8877400295420975,
+   "recall": 0.8452883263009845,
+   "f1-score": 0.8659942363112392,
+   "support": 711.0
+  },
+  "BATTERY": {
+   "precision": 0.9511025886864813,
+   "recall": 0.9783037475345168,
+   "f1-score": 0.9645114244044726,
+   "support": 1014.0
+  },
+  "PERFORMANCE": {
+   "precision": 0.8763052208835341,
+   "recall": 0.9308873720136519,
+   "f1-score": 0.9027720314439388,
+   "support": 1172.0
+  },
+  "STORAGE": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1-score": 0.0,
+   "support": 27.0
+  },
+  "DESIGN": {
+   "precision": 0.8601036269430051,
+   "recall": 0.8341708542713567,
+   "f1-score": 0.8469387755102041,
+   "support": 398.0
+  },
+  "PRICE": {
+   "precision": 0.8911222780569514,
+   "recall": 0.9349736379613357,
+   "f1-score": 0.9125214408233276,
+   "support": 569.0
+  },
+  "GENERAL": {
+   "precision": 0.9150943396226415,
+   "recall": 0.8428674873280232,
+   "f1-score": 0.8774971730116848,
+   "support": 1381.0
+  },
+  "SER&ACC": {
+   "precision": 0.8705440900562852,
+   "recall": 0.7824620573355818,
+   "f1-score": 0.8241563055062167,
+   "support": 593.0
+  },
+  "micro avg": {
+   "precision": 0.9016717325227963,
+   "recall": 0.8826242189824457,
+   "f1-score": 0.8920463088257405,
+   "support": 6722.0
+  },
+  "macro avg": {
+   "precision": 0.8043883713104396,
+   "recall": 0.7823592483327098,
+   "f1-score": 0.7921299154166528,
+   "support": 6722.0
+  },
+  "weighted avg": {
+   "precision": 0.897558135190559,
+   "recall": 0.8826242189824457,
+   "f1-score": 0.8890351205806233,
+   "support": 6722.0
+  },
+  "samples avg": {
+   "precision": 0.88043797105173,
+   "recall": 0.8606129382208518,
+   "f1-score": 0.8556128702843684,
+   "support": 6722.0
+  }
+ }
+}
